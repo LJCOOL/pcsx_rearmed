@@ -1359,6 +1359,7 @@ bool retro_unserialize(const void *data, size_t size)
       return false;
    if (CdromFrontendId != -1 && CdromFrontendId != disk_current_index)
       disk_set_image_index(CdromFrontendId);
+   padStateLoaded(0, in_type[0]);
    return true;
 }
 

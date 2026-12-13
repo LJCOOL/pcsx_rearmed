@@ -136,6 +136,7 @@ unsigned char PAD2_poll(unsigned char, int *);
 int padFreeze(void *f, int Mode);
 int padToggleAnalog(unsigned int index);
 int padIsAnalog(unsigned int index);
+void padStateLoaded(unsigned int index, int plugged_type);
 void padReset(void);
 void padChanged(void);
 

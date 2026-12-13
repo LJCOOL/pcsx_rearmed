@@ -625,6 +625,16 @@ int padIsAnalog(unsigned int index)
 	return index < sizeof(g.pads) / sizeof(g.pads[0]) && g.pads[index].ds.padMode;
 }
 
+/* padFreeze can't see a mismatch before the first poll, so a save made with a
+ * standard pad would leave the game unaware of a DualShock plugged in since */
+void padStateLoaded(unsigned int index, int plugged_type)
+{
+	if (index < sizeof(g.pads) / sizeof(g.pads[0])
+	    && g.pads[index].controllerType == PSE_PAD_TYPE_STANDARD
+	    && plugged_type == PSE_PAD_TYPE_ANALOGPAD)
+		padChanged();
+}
+
 void padChanged(void)
 {
 	padReset();
