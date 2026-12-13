@@ -47,6 +47,7 @@
 #include "plugin.h"
 #include "plugin_lib.h"
 #include "arm_features.h"
+#include "argon_stick_dpad.h"
 #include "revision.h"
 
 #include <libretro.h>
@@ -3337,6 +3338,30 @@ static void update_input_mouse(int port, int ret)
       in_keystate[port] |= 1 << 10;
 }
 
+// Until the game turns analog mode on, the left stick doubles as the d-pad.
+static void update_input_digital_stick(int port)
+{
+   static unsigned held[PORTS_NUMBER];
+   int16_t x, y;
+
+   if (in_type[port] != PSE_PAD_TYPE_ANALOGPAD || padIsAnalog(port))
+   {
+      held[port] = 0;
+      return;
+   }
+   x = input_state_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X);
+   y = input_state_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y);
+   held[port] = argon_stick_dpad(x, y, held[port]);
+   if (held[port] & ARGON_STICK_UP)
+      in_keystate[port] |= 1 << DKEY_UP;
+   if (held[port] & ARGON_STICK_DOWN)
+      in_keystate[port] |= 1 << DKEY_DOWN;
+   if (held[port] & ARGON_STICK_LEFT)
+      in_keystate[port] |= 1 << DKEY_LEFT;
+   if (held[port] & ARGON_STICK_RIGHT)
+      in_keystate[port] |= 1 << DKEY_RIGHT;
+}
+
 static void update_input(void)
 {
    int i;
@@ -3403,6 +3428,8 @@ static void update_input(void)
          for (j = 0; j < RETRO_PSX_MAP_LEN; j++)
             if (ret & (1 << j))
                in_keystate[i] |= retro_psx_map[j];
+
+         update_input_digital_stick(i);
 
          // Query analog inputs
          if (type == PSE_PAD_TYPE_ANALOGJOY || type == PSE_PAD_TYPE_ANALOGPAD)

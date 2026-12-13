@@ -620,6 +620,11 @@ int padToggleAnalog(unsigned int index)
 	return r;
 }
 
+int padIsAnalog(unsigned int index)
+{
+	return index < sizeof(g.pads) / sizeof(g.pads[0]) && g.pads[index].ds.padMode;
+}
+
 void padChanged(void)
 {
 	padReset();
